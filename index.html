@@ -3,606 +3,715 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>شهودتي - صانع الملصقات الذكي</title>
+    <title>شهودتي - صانع الملصقات</title>
     <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/5226/5226159.png" type="image/png">
+    
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Baloo+Bhaijaan+2:wght@400;600;700&family=Cairo:wght@400;700&family=Lalezar&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cute: {
+                            pink: '#FFD1DC',
+                            darkPink: '#FF9EB5',
+                            purple: '#E0BBE4',
+                            blue: '#D2F5FF',
+                            bg: '#FFF0F5',
+                            text: '#4A4A4A',
+                            // Dark Mode Colors
+                            darkBg: '#1a1a2e',
+                            darkSurface: '#16213e',
+                            darkAccent: '#e94560'
+                        }
+                    },
+                    fontFamily: {
+                        main: ['Tajawal', 'sans-serif'],
+                        cute: ['Baloo Bhaijaan 2', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
         :root {
-            /* Dark Mode (Default) */
-            --bg-gradient: radial-gradient(circle at top left, #1e1b4b, #312e81, #0f172a);
-            --text-main: #ffffff;
-            --text-muted: rgba(255,255,255,0.6);
-            --glass-bg: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-            --panel-hover: rgba(255, 255, 255, 0.15);
-            --input-bg: rgba(255, 255, 255, 0.05);
-            --shadow-color: rgba(0, 0, 0, 0.37);
-            
-            --primary-color: #6366f1;
-            --accent-color: #ec4899;
+            --bg-color: #FFF0F5;
+            --dot-color: #FF9EB5;
+            --text-color: #4A4A4A;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --shadow-color: rgba(255, 158, 181, 0.15);
         }
 
-        body.light-mode {
-            /* Light Mode */
-            --bg-gradient: radial-gradient(circle at top left, #f0f9ff, #e0f2fe, #f1f5f9);
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --glass-bg: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.5);
-            --panel-hover: rgba(0, 0, 0, 0.05);
-            --input-bg: rgba(0, 0, 0, 0.03);
-            --shadow-color: rgba(0, 0, 0, 0.1);
+        .dark {
+            --bg-color: #0f172a;
+            --dot-color: #334155;
+            --text-color: #f1f5f9;
+            --glass-bg: rgba(30, 41, 59, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
         }
 
         body {
-            font-family: 'Cairo', sans-serif;
-            background: var(--bg-gradient);
-            color: var(--text-main);
-            /* Dynamic Viewport Height for Mobile Safari */
-            min-height: 100vh;
-            min-height: 100dvh; 
-            overflow: hidden; /* Prevent body scroll */
-            transition: background 0.5s ease;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text-color);
+            overscroll-behavior: none;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            user-select: none;
+            transition: background-color 0.3s, color 0.3s;
         }
 
-        /* Glassmorphism Classes */
-        .glass-panel {
+        /* Cute Glassmorphism */
+        .glass-cute {
             background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 8px 32px 0 var(--shadow-color);
-            transition: background 0.3s ease, border-color 0.3s ease;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            transition: background 0.3s, border 0.3s;
         }
 
-        .canvas-container {
-            background-image:
-                linear-gradient(45deg, #ccc 25%, transparent 25%),
-                linear-gradient(-45deg, #ccc 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #ccc 75%),
-                linear-gradient(-45deg, transparent 75%, #ccc 75%);
+        .canvas-wrapper {
+            background-image: 
+                linear-gradient(45deg, #eee 25%, transparent 25%), 
+                linear-gradient(-45deg, #eee 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #eee 75%), 
+                linear-gradient(-45deg, transparent 75%, #eee 75%);
             background-size: 20px 20px;
             background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
-            background-color: #fff;
-            touch-action: none; /* Critical for drawing on mobile */
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
         }
 
-        /* Utilities */
-        .text-theme-muted { color: var(--text-muted); }
-        .bg-theme-hover:hover { background: var(--panel-hover); }
-        .bg-theme-input { background: var(--input-bg); }
+        /* Bouncy Button Animation */
+        .btn-bounce {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-bounce:active {
+            transform: scale(0.90);
+        }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 4px; }
-
-        /* Range Slider */
-        input[type=range] { -webkit-appearance: none; background: transparent; }
+        /* Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            width: 100%;
+        }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 18px; width: 18px; /* Larger for touch */
+            height: 20px;
+            width: 20px;
             border-radius: 50%;
-            background: var(--accent-color);
+            background: #FF9EB5;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
             cursor: pointer;
-            margin-top: -7px; 
-            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            margin-top: -8px;
+        }
+        .dark input[type=range]::-webkit-slider-thumb {
+            background: #818cf8;
+            border-color: #1e293b;
         }
         input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 4px; cursor: pointer;
-            background: var(--text-muted); border-radius: 2px;
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #ffe4e9;
+            border-radius: 10px;
+        }
+        .dark input[type=range]::-webkit-slider-runnable-track {
+            background: #334155;
         }
 
-        .tool-btn.active {
-            background: var(--primary-color);
+        /* Tool Active State */
+        .tool-active {
+            background-color: #FF9EB5;
             color: white;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 158, 181, 0.4);
+        }
+        .dark .tool-active {
+            background-color: #818cf8;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
         }
 
-        .loader {
-            border: 3px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top: 3px solid #ec4899;
-            width: 24px; height: 24px;
-            animation: spin 1s linear infinite;
+        .loader-heart {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+            transform: rotate(45deg);
+            transform-origin: 40px 40px;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loader-heart div {
+            top: 32px;
+            left: 32px;
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: #FF9EB5;
+            animation: loader-heart 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        .loader-heart div:after,
+        .loader-heart div:before {
+            content: " ";
+            position: absolute;
+            display: block;
+            width: 32px;
+            height: 32px;
+            background: #FF9EB5;
+        }
+        .loader-heart div:before {
+            left: -24px;
+            border-radius: 50% 0 0 50%;
+        }
+        .loader-heart div:after {
+            top: -24px;
+            border-radius: 50% 50% 0 0;
+        }
+        @keyframes loader-heart {
+            0% { transform: scale(0.95); }
+            5% { transform: scale(1.1); }
+            39% { transform: scale(0.85); }
+            45% { transform: scale(1); }
+            60% { transform: scale(0.95); }
+            100% { transform: scale(0.9); }
+        }
+
+        /* Animated Striped Progress Bar */
+        .progress-bar-striped {
+            background-image: linear-gradient(45deg,rgba(255,255,255,.2) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.2) 75%,transparent 75%,transparent);
+            background-size: 1rem 1rem;
+            animation: progress-bar-stripes 1s linear infinite;
+        }
+        @keyframes progress-bar-stripes {
+            0% { background-position: 1rem 0; }
+            100% { background-position: 0 0; }
+        }
+
+        /* Hide Scrollbar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Mobile specific adjustments */
-        @media (max-width: 768px) {
-            .mobile-reverse-col { flex-direction: column; }
-            /* On mobile, canvas on top (order 1), tools below (order 2) */
-            .order-mobile-1 { order: 1; }
-            .order-mobile-2 { order: 2; }
-            
-            /* Limit canvas height on mobile to leave room for tools */
-            .mobile-canvas-area { height: 45dvh; flex: none; }
-            .mobile-tools-area { flex: 1; overflow-y: auto; }
+        /* Select Styling */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        /* Game Canvas Style */
+        #gameCanvas {
+            image-rendering: pixelated; 
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
     </style>
 </head>
-<body class="flex flex-col h-screen h-[100dvh]">
+<body class="flex flex-col h-full w-full">
 
-    <!-- Header -->
-    <header class="glass-panel p-3 md:p-4 flex justify-between items-center z-50 relative flex-shrink-0">
-        <div class="flex items-center gap-2 md:gap-3">
-            <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-pink-500 to-indigo-500 rounded-lg flex items-center justify-center text-lg md:text-xl shadow-lg text-white">
-                <i class="fas fa-sticky-note"></i>
+    <!-- Navbar -->
+    <nav class="glass-cute px-6 py-3 flex justify-between items-center z-50 rounded-b-[30px] mx-2 mt-2 transition-colors">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-cute-pink to-cute-darkPink text-white w-10 h-10 rounded-2xl flex items-center justify-center text-xl shadow-lg transform rotate-3">
+                <i class="fas fa-heart"></i>
             </div>
-            <h1 class="text-xl md:text-3xl font-extrabold font-['Tajawal'] bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-indigo-500 pb-2 leading-normal">
+            <h1 class="text-3xl font-cute font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500 pb-2">
                 شهودتي
             </h1>
         </div>
         
-        <div class="flex items-center gap-2 md:gap-4">
-            <!-- Theme Toggle -->
-            <button id="themeToggle" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-theme-input flex items-center justify-center text-theme-muted hover:text-yellow-400 transition shadow-sm border border-[var(--glass-border)]">
-                <i class="fas fa-sun"></i>
+        <div class="flex items-center gap-2">
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleTheme()" class="bg-white/50 dark:bg-black/20 dark:text-yellow-300 text-gray-500 w-10 h-10 rounded-full shadow-sm btn-bounce flex items-center justify-center">
+                <i class="fas fa-moon" id="themeIcon"></i>
             </button>
 
-            <button id="langToggle" class="text-xs md:text-sm bg-theme-input text-theme-muted hover:bg-theme-hover px-3 py-1 rounded-full transition border border-[var(--glass-border)]">
-                English
+            <button onclick="document.getElementById('fileInput').click()" class="bg-cute-text dark:bg-slate-700 text-white px-5 py-2 rounded-full font-bold shadow-lg btn-bounce flex items-center gap-2 text-sm">
+                <i class="fas fa-plus"></i> <span class="hidden sm:inline">صورة جديدة</span>
             </button>
-            <button onclick="document.getElementById('fileInput').click()" class="bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white px-4 md:px-6 py-2 rounded-full text-xs md:text-base font-bold shadow-lg transition transform active:scale-95 flex items-center gap-2">
-                <i class="fas fa-upload"></i> <span class="hidden md:inline" data-i18n="upload">رفع صورة</span><span class="md:hidden" data-i18n="uploadShort">رفع</span>
-            </button>
-            <input type="file" id="fileInput" class="hidden" accept="image/*">
         </div>
-    </header>
+        <!-- Input is critical here -->
+        <input type="file" id="fileInput" class="hidden" accept="image/*">
+    </nav>
 
-    <!-- Main Layout -->
-    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative mobile-reverse-col">
+    <!-- Main Workspace -->
+    <main class="flex-1 relative flex flex-col items-center justify-center p-4 overflow-hidden" id="workspace">
         
-        <!-- Left Sidebar (Tools) - Order 2 on Mobile -->
-        <aside class="w-full md:w-80 glass-panel flex flex-col border-l border-[var(--glass-border)] z-20 mobile-tools-area order-mobile-2">
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center flex flex-col items-center animate-bounce-slow">
+            <div class="w-48 h-48 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl border-4 border-white dark:border-slate-700 mb-6 relative overflow-hidden group cursor-pointer transition-colors" onclick="document.getElementById('fileInput').click()">
+                <div class="absolute inset-0 bg-cute-pink opacity-20 group-hover:opacity-40 transition"></div>
+                <img src="https://cdn-icons-png.flaticon.com/512/5226/5226159.png" class="w-24 h-24 opacity-80" alt="Upload">
+            </div>
+            <h2 class="text-2xl font-bold text-gray-600 dark:text-gray-200 mb-2 font-cute">يا هلا! اختاري صورة</h2>
+            <p class="text-gray-400 dark:text-gray-500 text-sm">عشان نحولها لأحلى ملصق 🌸</p>
+        </div>
+
+        <!-- Canvas Area -->
+        <div id="canvasContainer" class="hidden relative w-full h-full max-h-[60vh] flex items-center justify-center">
+            <div class="relative shadow-2xl rounded-3xl overflow-hidden border-4 border-white dark:border-slate-700">
+                <canvas id="mainCanvas" class="canvas-wrapper cursor-crosshair block max-w-full max-h-[60vh] object-contain"></canvas>
+            </div>
+        </div>
+
+        <!-- Loading Overlay with Game and Progress -->
+        <div id="loading" class="absolute inset-0 bg-white/95 dark:bg-slate-900/95 z-[60] flex flex-col items-center justify-center hidden backdrop-blur-md rounded-[30px]">
             
-            <!-- Tabs -->
-            <div class="flex border-b border-[var(--glass-border)] bg-theme-input">
-                <button class="flex-1 py-3 text-sm font-bold bg-theme-hover transition active-tab text-pink-500" onclick="switchTab('edit')" id="tab-edit">
-                    <i class="fas fa-magic mb-1 block"></i> <span data-i18n="edit">تعديل</span>
-                </button>
-                <button class="flex-1 py-3 text-sm font-bold bg-theme-hover transition text-theme-muted" onclick="switchTab('style')" id="tab-style">
-                    <i class="fas fa-palette mb-1 block"></i> <span data-i18n="style">ستايل</span>
-                </button>
-                <button class="flex-1 py-3 text-sm font-bold bg-theme-hover transition text-theme-muted" onclick="switchTab('text')" id="tab-text">
-                    <i class="fas fa-font mb-1 block"></i> <span data-i18n="text">نص</span>
-                </button>
-            </div>
-
-            <div class="p-4 md:p-5 space-y-6 flex-1 overflow-y-auto">
+            <!-- Game Container -->
+            <div id="gameContainer" class="flex flex-col items-center mb-6 hidden w-full max-w-[360px]">
+                <div class="text-xs text-gray-400 mb-2 font-bold animate-pulse">اضغطي للقفز! 🎮</div>
                 
-                <!-- Edit Panel -->
-                <div id="panel-edit" class="space-y-6">
-                    <div>
-                        <h3 class="text-xs uppercase text-theme-muted font-bold mb-3 tracking-wider" data-i18n="removeBg">إزالة الخلفية</h3>
-                        
-                        <!-- AI Button -->
-                        <button onclick="removeBackgroundAI()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white p-3 rounded-xl shadow-lg hover:from-purple-600 hover:to-indigo-700 transition flex items-center justify-center gap-2 mb-4 font-bold relative overflow-hidden group">
-                             <div class="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-                             <i class="fas fa-robot"></i> <span data-i18n="aiRemove">حذف تلقائي (AI)</span>
-                        </button>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="setTool('eraser')" id="btn-eraser" class="tool-btn bg-theme-input p-3 rounded-lg hover:bg-theme-hover transition flex flex-col items-center gap-2 border border-[var(--glass-border)] text-theme-muted">
-                                <i class="fas fa-eraser text-xl"></i> <span class="text-xs" data-i18n="manual">يدوي</span>
-                            </button>
-                            <button onclick="setTool('restore')" id="btn-restore" class="tool-btn bg-theme-input p-3 rounded-lg hover:bg-theme-hover transition flex flex-col items-center gap-2 border border-[var(--glass-border)] text-theme-muted">
-                                <i class="fas fa-brush text-xl"></i> <span class="text-xs" data-i18n="restore">استرجاع</span>
-                            </button>
-                        </div>
-                        <div class="mt-3">
-                            <label class="text-xs text-theme-muted flex justify-between mb-1">
-                                <span data-i18n="brushSize">حجم الفرشاة</span>
-                                <span id="brushSizeVal">20</span>
-                            </label>
-                            <input type="range" id="brushSize" min="5" max="100" value="20" class="w-full">
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-xs uppercase text-theme-muted font-bold mb-3 tracking-wider" data-i18n="autoRemove">حذف لوني (Magic)</h3>
-                         <button onclick="activateMagicWand()" id="btn-magic" class="tool-btn w-full bg-indigo-600/20 text-indigo-400 p-3 rounded-lg hover:bg-indigo-600/30 transition border border-indigo-500/30 flex items-center justify-center gap-2 mb-2">
-                            <i class="fas fa-wand-magic-sparkles"></i> <span data-i18n="selectColor">اختر لون للحذف</span>
-                        </button>
-                        <label class="text-xs text-theme-muted flex justify-between mb-1">
-                            <span data-i18n="tolerance">التسامح اللوني</span>
-                            <span id="toleranceVal">30</span>
-                        </label>
-                        <input type="range" id="tolerance" min="0" max="100" value="30" class="w-full">
-                    </div>
-
-                    <div class="pt-4 border-t border-[var(--glass-border)]">
-                        <button onclick="cropToContent()" class="w-full bg-theme-input hover:bg-theme-hover text-theme-muted py-2 rounded-lg text-sm transition border border-[var(--glass-border)]">
-                             <i class="fas fa-crop-simple mr-2"></i> <span data-i18n="autoCrop">قص تلقائي للفراغات</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Style Panel -->
-                <div id="panel-style" class="hidden space-y-6">
-                    <div>
-                        <div class="flex justify-between items-center mb-3">
-                            <h3 class="text-xs uppercase text-theme-muted font-bold tracking-wider" data-i18n="border">الإطار (Outline)</h3>
-                            <div class="relative w-8 h-8 rounded-full overflow-hidden border border-[var(--glass-border)]">
-                                <input type="color" id="outlineColor" value="#ffffff" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer">
-                            </div>
-                        </div>
-                        
-                        <div class="grid grid-cols-3 gap-2 mb-3">
-                            <button onclick="applyOutlineStyle('none')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">بدون</button>
-                            <button onclick="applyOutlineStyle('white')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">أبيض</button>
-                            <button onclick="applyOutlineStyle('black')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">أسود</button>
-                        </div>
-
-                        <label class="text-xs text-theme-muted flex justify-between mb-1">
-                            <span data-i18n="thickness">السُمك</span>
-                            <span id="outlineWidthVal">0</span>
-                        </label>
-                        <input type="range" id="outlineWidth" min="0" max="30" value="0" class="w-full">
-                    </div>
-
-                    <div>
-                         <h3 class="text-xs uppercase text-theme-muted font-bold mb-3 tracking-wider" data-i18n="effects">مؤثرات</h3>
-                         <div class="space-y-3">
-                            <div>
-                                <label class="text-xs text-theme-muted block mb-1" data-i18n="shadow">ظل (Shadow)</label>
-                                <input type="range" id="shadowAmount" min="0" max="50" value="0" class="w-full">
-                            </div>
-                            <div>
-                                <label class="text-xs text-theme-muted block mb-1" data-i18n="glow">توهج (Glow)</label>
-                                <input type="range" id="glowAmount" min="0" max="50" value="0" class="w-full">
-                            </div>
-                         </div>
-                    </div>
+                <div class="relative w-full h-[200px]"> <!-- Wrapper for overlay -->
+                    <canvas id="gameCanvas" width="360" height="200" class="bg-gray-50 dark:bg-slate-800 border-2 border-pink-200 dark:border-slate-600 w-full h-full rounded-xl"></canvas>
                     
-                     <div>
-                        <h3 class="text-xs uppercase text-theme-muted font-bold mb-3 tracking-wider" data-i18n="filters">فلاتر جاهزة</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="applyFilter('grayscale')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">أبيض وأسود</button>
-                            <button onclick="applyFilter('popart')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">Pop Art</button>
-                        </div>
-                     </div>
-                </div>
-
-                <!-- Text Panel -->
-                <div id="panel-text" class="hidden space-y-6">
-                    <div>
-                         <h3 class="text-xs uppercase text-theme-muted font-bold mb-3 tracking-wider" data-i18n="addText">إضافة نص</h3>
-                         <input type="text" id="stickerText" placeholder="اكتب هنا..." class="w-full bg-theme-input border border-[var(--glass-border)] rounded p-2 text-[var(--text-main)] placeholder-gray-500 mb-2 focus:outline-none focus:border-pink-500 transition">
-                         <div class="flex gap-2 mb-3">
-                             <div class="relative w-10 h-10 rounded-lg overflow-hidden border border-[var(--glass-border)] flex-shrink-0">
-                                 <input type="color" id="textColor" value="#000000" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer">
-                             </div>
-                             <select id="fontFamily" class="flex-1 bg-theme-input border border-[var(--glass-border)] rounded text-sm p-2 outline-none text-[var(--text-main)]">
-                                 <option value="Cairo">Cairo</option>
-                                 <option value="Arial">Arial</option>
-                                 <option value="Comic Sans MS">Comic</option>
-                                 <option value="Courier New">Pixel</option>
-                             </select>
-                         </div>
-                         <button onclick="addTextToCanvas()" class="w-full bg-pink-600 hover:bg-pink-700 text-white py-2 rounded-lg font-bold transition">
-                             <i class="fas fa-plus mr-1"></i> <span data-i18n="add">إضافة</span>
-                         </button>
-                    </div>
-
-                    <!-- Quick Replies -->
-                    <div>
-                        <h3 class="text-xs uppercase text-theme-muted font-bold mb-3 tracking-wider" data-i18n="templates">عبارات جاهزة</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="addPresetText('😂 لا تعليق')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">😂 لا تعليق</button>
-                            <button onclick="addPresetText('🔥 نار')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">🔥 نار</button>
-                            <button onclick="addPresetText('👀 شوف شوف')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">👀 شوف شوف</button>
-                            <button onclick="addPresetText('✋ خلصنا')" class="bg-theme-input p-2 rounded text-xs hover:bg-theme-hover text-theme-muted border border-[var(--glass-border)]">✋ خلصنا</button>
-                        </div>
+                    <!-- Game Over Overlay -->
+                    <div id="gameOverOverlay" class="absolute inset-0 bg-black/60 rounded-xl flex flex-col items-center justify-center hidden backdrop-blur-sm z-10">
+                        <p class="text-white font-bold text-2xl mb-3">خسرتِ! 😢</p>
+                        <button onclick="startDinoGame()" class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-2 rounded-full font-bold shadow-lg transition transform active:scale-95 text-sm flex items-center gap-2">
+                            <i class="fas fa-redo"></i> اعادة اللعب
+                        </button>
                     </div>
                 </div>
 
+                <div class="flex justify-between w-full px-2 mt-1">
+                    <span class="text-xs font-bold text-pink-400">النتيجة: <span id="gameScore">0</span></span>
+                    <span class="text-[10px] text-gray-400">Tap or Space to Jump</span>
+                </div>
             </div>
 
-            <!-- Export Buttons -->
-            <div class="p-4 md:p-5 border-t border-[var(--glass-border)] space-y-3 bg-black/10">
-                <button onclick="downloadSticker()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-xl font-bold shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
-                    <i class="fas fa-download"></i> <span data-i18n="downloadPNG">تحميل PNG</span>
+            <!-- Loader Icon -->
+            <div class="loader-heart" id="defaultLoader"><div></div></div>
+            
+            <p id="loadingText" class="mt-4 font-bold text-cute-darkPink animate-pulse text-lg">جاري التحضير...</p>
+            
+            <!-- Progress Bar Container -->
+            <div id="progressWrapper" class="hidden flex-col items-center w-full max-w-xs mt-4">
+                <div class="w-full h-6 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden border-2 border-pink-100 dark:border-slate-600 relative shadow-inner">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-cute-pink to-cute-purple progress-bar-striped transition-all duration-300 w-0 flex items-center justify-end pr-2"></div>
+                </div>
+                <p id="progressPercent" class="text-sm font-bold text-gray-500 dark:text-gray-400 mt-2">0%</p>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="absolute top-20 bg-white dark:bg-slate-800 dark:text-white text-gray-800 px-6 py-3 rounded-2xl shadow-xl transform -translate-y-40 transition duration-500 z-[70] flex items-center gap-3 border border-pink-100 dark:border-slate-700 font-bold">
+            <i class="fas fa-check-circle text-green-400 text-xl"></i>
+            <span id="toastMsg">تم بنجاح!</span>
+        </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <div id="toolsPanel" class="glass-cute mx-2 mb-2 rounded-[30px] p-4 flex flex-col gap-4 z-40 transition-all duration-300 hidden translate-y-full">
+        
+        <!-- Sub Tools (Dynamic Content) -->
+        <div id="subTools" class="w-full overflow-x-auto no-scrollbar pb-2">
+            
+            <!-- Remove BG Options -->
+            <div id="tool-eraser-options" class="hidden flex-col gap-3">
+                <button onclick="removeBackgroundAI()" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white py-3 rounded-xl font-bold shadow-md btn-bounce flex items-center justify-center gap-2 overflow-hidden relative group">
+                    <span class="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></span>
+                    <i class="fas fa-wand-magic-sparkles"></i> حذف تلقائي سريع (AI)
+                </button>
+                <div class="flex gap-2 justify-center">
+                    <button onclick="setTool('eraser')" id="btn-manual-eraser" class="flex-1 bg-white dark:bg-slate-700 py-2 rounded-xl text-sm font-bold text-gray-500 dark:text-gray-300 border border-gray-100 dark:border-slate-600 btn-bounce shadow-sm">
+                        <i class="fas fa-eraser"></i> يدوي
+                    </button>
+                    <button onclick="setTool('restore')" id="btn-manual-restore" class="flex-1 bg-white dark:bg-slate-700 py-2 rounded-xl text-sm font-bold text-gray-500 dark:text-gray-300 border border-gray-100 dark:border-slate-600 btn-bounce shadow-sm">
+                        <i class="fas fa-brush"></i> استرجاع
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 bg-white dark:bg-slate-700 px-3 py-2 rounded-xl">
+                    <span class="text-xs font-bold text-gray-400 dark:text-gray-300">حجم الفرشاة</span>
+                    <input type="range" id="brushSize" min="5" max="100" value="20">
+                </div>
+            </div>
+
+            <!-- Style Options -->
+            <div id="tool-style-options" class="hidden flex-col gap-3">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="applyOutlineStyle('white')" class="flex-shrink-0 bg-white w-12 h-12 rounded-full border-2 border-gray-100 shadow-sm flex items-center justify-center btn-bounce">
+                        <div class="w-6 h-6 bg-gray-300 rounded-full border-2 border-white"></div>
+                    </button>
+                    <button onclick="applyOutlineStyle('black')" class="flex-shrink-0 bg-white w-12 h-12 rounded-full border-2 border-gray-100 shadow-sm flex items-center justify-center btn-bounce">
+                        <div class="w-6 h-6 bg-gray-300 rounded-full border-2 border-black"></div>
+                    </button>
+                    <div class="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+                        <input type="color" id="outlineColor" value="#ff9eb5" class="absolute inset-0 w-full h-full cursor-pointer opacity-100 scale-150">
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-700 p-3 rounded-xl">
+                    <div class="flex justify-between text-xs font-bold text-gray-400 dark:text-gray-300 mb-2"><span>سُمك الإطار</span> <span id="outlineVal">0</span></div>
+                    <input type="range" id="outlineWidth" min="0" max="30" value="0">
+                </div>
+            </div>
+
+            <!-- Text Options -->
+            <div id="tool-text-options" class="hidden flex-col gap-2">
+                <div class="flex gap-2">
+                    <input type="text" id="stickerText" placeholder="اكتبي شي حلو..." class="flex-1 bg-white dark:bg-slate-700 dark:text-white border-none rounded-xl px-4 py-2 text-right focus:ring-2 focus:ring-pink-300 outline-none shadow-sm">
+                    <button onclick="addTextToCanvas()" class="bg-purple-400 text-white w-12 h-10 rounded-xl shadow-md btn-bounce"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                
+                <!-- New Text Controls: Font, Size, Color -->
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="fontFamily" onchange="updateSelectedText()" class="bg-white dark:bg-slate-700 dark:text-white border-none rounded-xl px-3 py-2 text-sm shadow-sm outline-none">
+                        <option value="Tajawal">تجوال (عادي)</option>
+                        <option value="Lalezar">لاليزار (عريض)</option>
+                        <option value="Cairo">كايرو (حديث)</option>
+                        <option value="Amiri">أميري (كلاسيك)</option>
+                        <option value="Baloo Bhaijaan 2">بالو (كيوت)</option>
+                    </select>
+                    <div class="relative h-10 rounded-xl overflow-hidden border border-gray-100 dark:border-slate-600 shadow-sm">
+                        <input type="color" id="textColor" value="#4A4A4A" onchange="updateSelectedText()" class="absolute inset-0 w-full h-full cursor-pointer scale-150">
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none text-xs font-bold bg-white/50 backdrop-blur-sm">لون النص</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 bg-white dark:bg-slate-700 px-3 py-2 rounded-xl mt-1">
+                    <span class="text-xs font-bold text-gray-400 dark:text-gray-300 whitespace-nowrap"><i class="fas fa-text-height"></i> الحجم</span>
+                    <input type="range" id="textSize" min="10" max="200" value="50" oninput="updateSelectedText()">
+                    <button onclick="deleteSelectedText()" class="bg-red-100 text-red-500 w-8 h-8 rounded-lg shadow-sm btn-bounce flex items-center justify-center flex-shrink-0"><i class="fas fa-trash"></i></button>
+                </div>
+
+                <div class="flex gap-2 overflow-x-auto no-scrollbar mt-1">
+                    <button onclick="addPresetText('كيوت 😍')" class="bg-white dark:bg-slate-700 dark:text-gray-200 px-3 py-1 rounded-lg text-sm shadow-sm whitespace-nowrap">كيوت 😍</button>
+                    <button onclick="addPresetText('صباحو ☀️')" class="bg-white dark:bg-slate-700 dark:text-gray-200 px-3 py-1 rounded-lg text-sm shadow-sm whitespace-nowrap">صباحو ☀️</button>
+                    <button onclick="addPresetText('واو ✨')" class="bg-white dark:bg-slate-700 dark:text-gray-200 px-3 py-1 rounded-lg text-sm shadow-sm whitespace-nowrap">واو ✨</button>
+                </div>
+            </div>
+
+             <!-- Export Options -->
+             <div id="tool-export-options" class="hidden flex-col gap-3">
+                <button onclick="downloadSticker()" class="w-full bg-green-500 text-white py-3 rounded-xl font-bold shadow-lg btn-bounce flex items-center justify-center gap-2">
+                    <i class="fas fa-download"></i> حفظ الصورة (PNG)
                 </button>
                 <div class="flex gap-2">
-                    <button onclick="setWhatsAppMode()" class="flex-1 bg-theme-input hover:bg-theme-hover py-2 rounded-lg text-xs flex items-center justify-center gap-1 transition text-theme-muted border border-[var(--glass-border)]">
-                        <i class="fab fa-whatsapp"></i> WA Size
+                    <button onclick="setWhatsAppMode()" class="flex-1 bg-white dark:bg-slate-700 dark:text-green-400 text-green-600 py-3 rounded-xl font-bold shadow-sm btn-bounce text-sm border border-green-100 dark:border-slate-600">
+                        <i class="fab fa-whatsapp"></i> واتساب
                     </button>
-                     <button onclick="createStickerPack()" class="flex-1 bg-theme-input hover:bg-theme-hover py-2 rounded-lg text-xs flex items-center justify-center gap-1 transition text-theme-muted border border-[var(--glass-border)]">
-                        <i class="fas fa-file-zipper"></i> ZIP Pack
+                    <button onclick="createStickerPack()" class="flex-1 bg-white dark:bg-slate-700 dark:text-blue-400 text-blue-500 py-3 rounded-xl font-bold shadow-sm btn-bounce text-sm border border-blue-100 dark:border-slate-600">
+                        <i class="fas fa-file-zipper"></i> حزمة ZIP
                     </button>
                 </div>
             </div>
-        </aside>
 
-        <!-- Main Canvas Area - Order 1 on Mobile -->
-        <main class="flex-1 relative flex items-center justify-center overflow-hidden mobile-canvas-area order-mobile-1 bg-black/20" id="dropZone">
-            
-            <div id="emptyState" class="text-center p-10 pointer-events-none">
-                <div class="text-6xl text-theme-muted mb-4 opacity-30"><i class="fas fa-cloud-upload-alt"></i></div>
-                <h2 class="text-xl md:text-2xl font-bold text-theme-muted opacity-70" data-i18n="dragDrop">اسحب الصورة هنا</h2>
-                <p class="text-theme-muted opacity-40 mt-2" data-i18n="formats">JPG, PNG, WEBP</p>
-            </div>
+        </div>
 
-            <div class="relative shadow-2xl rounded-sm overflow-hidden border border-white/20 transition-all duration-300 hidden max-w-[90%] max-h-[90%]" id="canvasWrapper">
-                <!-- Main editing canvas -->
-                <canvas id="mainCanvas" class="canvas-container cursor-crosshair max-w-full max-h-full block"></canvas>
-            </div>
-
-            <!-- Loading Indicator -->
-            <div id="loading" class="absolute inset-0 bg-black/80 z-50 flex flex-col items-center justify-center hidden">
-                <div class="loader mb-4"></div>
-                <p id="loadingText" class="text-white animate-pulse" data-i18n="processing">جاري المعالجة...</p>
-                <p id="loadingSubtext" class="text-gray-400 text-xs mt-2"></p>
-            </div>
-            
-            <!-- Toast Notification -->
-            <div id="toast" class="absolute bottom-10 bg-gray-900 text-white px-6 py-3 rounded-full shadow-xl transform translate-y-20 opacity-0 transition duration-300 z-50 flex items-center gap-3 border border-gray-700">
-                <i class="fas fa-check-circle text-green-400"></i>
-                <span id="toastMsg">تمت العملية بنجاح</span>
-            </div>
-
-        </main>
-
-        <!-- History Sidebar (Right on Desktop, Hidden on Mobile for space) -->
-        <aside class="w-20 hidden md:flex glass-panel border-r border-[var(--glass-border)] flex-col items-center py-4 gap-4 z-20">
-            <div class="text-xs text-theme-muted font-bold rotate-90 whitespace-nowrap mb-4 mt-4" data-i18n="history">السجل</div>
-            <div id="historyContainer" class="flex flex-col gap-3 w-full px-2 overflow-y-auto no-scrollbar">
-                <!-- History items will be injected here -->
-            </div>
-        </aside>
-
+        <!-- Main Toolbar Icons -->
+        <div class="flex justify-between items-center bg-white/50 dark:bg-black/30 rounded-2xl p-1">
+            <button onclick="toggleTool('eraser')" id="nav-eraser" class="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-gray-400 dark:text-slate-400 transition-all duration-300">
+                <i class="fas fa-eraser text-xl"></i>
+                <span class="text-[10px] font-bold">قص</span>
+            </button>
+            <button onclick="toggleTool('style')" id="nav-style" class="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-gray-400 dark:text-slate-400 transition-all duration-300">
+                <i class="fas fa-palette text-xl"></i>
+                <span class="text-[10px] font-bold">ستايل</span>
+            </button>
+             <button onclick="toggleTool('text')" id="nav-text" class="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-gray-400 dark:text-slate-400 transition-all duration-300">
+                <i class="fas fa-font text-xl"></i>
+                <span class="text-[10px] font-bold">نص</span>
+            </button>
+            <button onclick="toggleTool('export')" id="nav-export" class="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-gray-400 dark:text-slate-400 transition-all duration-300">
+                <i class="fas fa-share-nodes text-xl"></i>
+                <span class="text-[10px] font-bold">نشر</span>
+            </button>
+        </div>
     </div>
 
-    <!-- Hidden Canvas for processing -->
+    <!-- Hidden Processing Canvas -->
     <canvas id="processCanvas" class="hidden"></canvas>
 
     <script>
-        // --- Translations ---
-        const translations = {
-            ar: {
-                upload: "رفع صورة",
-                uploadShort: "رفع",
-                edit: "تعديل",
-                style: "ستايل",
-                text: "نص",
-                removeBg: "إزالة الخلفية",
-                aiRemove: "حذف تلقائي (AI)",
-                manual: "يدوي",
-                restore: "استرجاع",
-                brushSize: "حجم الفرشاة",
-                autoRemove: "حذف لوني (Magic)",
-                selectColor: "اختر لون للحذف",
-                tolerance: "التسامح اللوني",
-                autoCrop: "قص تلقائي للفراغات",
-                border: "الإطار (Outline)",
-                thickness: "السُمك",
-                effects: "مؤثرات",
-                shadow: "ظل (Shadow)",
-                glow: "توهج (Glow)",
-                filters: "فلاتر جاهزة",
-                addText: "إضافة نص",
-                add: "إضافة",
-                templates: "عبارات جاهزة",
-                downloadPNG: "تحميل PNG",
-                dragDrop: "اسحب الصورة هنا أو اضغط للرفع",
-                formats: "JPG, PNG, WEBP",
-                processing: "جاري المعالجة...",
-                history: "السجل",
-                saved: "تم الحفظ!",
-                privacy: "🔒 معالجة محلية 100%"
-            },
-            en: {
-                upload: "Upload Image",
-                uploadShort: "Upload",
-                edit: "Edit",
-                style: "Style",
-                text: "Text",
-                removeBg: "Remove Background",
-                aiRemove: "AI Auto Remove",
-                manual: "Manual",
-                restore: "Restore",
-                brushSize: "Brush Size",
-                autoRemove: "Color Remove (Magic)",
-                selectColor: "Pick Color to Remove",
-                tolerance: "Tolerance",
-                autoCrop: "Auto Crop Empty Space",
-                border: "Outline",
-                thickness: "Thickness",
-                effects: "Effects",
-                shadow: "Shadow",
-                glow: "Glow",
-                filters: "Filters",
-                addText: "Add Text",
-                add: "Add",
-                templates: "Templates",
-                downloadPNG: "Download PNG",
-                dragDrop: "Drag & Drop Image Here",
-                formats: "JPG, PNG, WEBP",
-                processing: "Processing...",
-                history: "History",
-                saved: "Saved!",
-                privacy: "🔒 100% Local Processing"
-            }
-        };
-
-        let currentLang = 'ar';
-        let isDarkMode = true;
-
-        // --- State Management ---
+        // State
         const state = {
-            originalImage: null, // Image Object
-            historyStack: [], // Undo/Redo (Not fully impl for brevity, using LocalStorage for session history)
-            currentTool: null, // 'eraser', 'restore', 'magic'
+            originalImage: null,
+            currentTool: null, // 'eraser', 'restore', 'text'
             isDrawing: false,
             brushSize: 20,
-            tolerance: 30,
             outlineWidth: 0,
-            outlineColor: '#ffffff',
-            shadowBlur: 0,
-            glowBlur: 0,
-            textObjects: [], // {text, x, y, font, color, size}
-            scale: 1,
-            offsetX: 0,
-            offsetY: 0,
-            lastMouse: {x: 0, y: 0}
+            outlineColor: '#ff9eb5',
+            textObjects: [],
+            selectedTextIndex: null, // Index of currently selected text
+            isDraggingText: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            activeTab: null,
+            isDark: false
         };
 
-        // --- DOM Elements ---
+        // DOM
         const canvas = document.getElementById('mainCanvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         const processCanvas = document.getElementById('processCanvas');
         const pCtx = processCanvas.getContext('2d', { willReadFrequently: true });
-        const fileInput = document.getElementById('fileInput');
-        const dropZone = document.getElementById('dropZone');
         
-        // --- Initialization ---
+        // --- AUDIO & MINI GAME LOGIC ---
+        
+        // Safe Audio Context Init
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if(AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            const now = ctx.currentTime;
+
+            if (type === 'score') {
+                // Happy high pitch
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(500, now);
+                osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'miss') {
+                // Soft low thump
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            }
+        }
+
+        // Game Setup
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gCtx = gameCanvas.getContext('2d');
+        
+        let gameRunning = false;
+        let score = 0;
+        
+        // Simple Catcher Game Vars
+        let player = { x: 150, y: 160, w: 50, h: 30 };
+        let items = []; // Falling items
+        
+        function setupGame() {
+            // Mouse/Touch Move Handler
+            function movePlayer(clientX) {
+                const rect = gameCanvas.getBoundingClientRect();
+                const scaleX = gameCanvas.width / rect.width;
+                let x = (clientX - rect.left) * scaleX;
+                
+                // Center player on cursor
+                player.x = x - player.w / 2;
+                
+                // Bounds
+                if (player.x < 0) player.x = 0;
+                if (player.x > gameCanvas.width - player.w) player.x = gameCanvas.width - player.w;
+            }
+
+            gameCanvas.addEventListener('mousemove', (e) => {
+                if (gameRunning) movePlayer(e.clientX);
+            });
+            
+            gameCanvas.addEventListener('touchmove', (e) => {
+                if (gameRunning) {
+                    e.preventDefault();
+                    movePlayer(e.touches[0].clientX);
+                }
+            }, {passive: false});
+        }
+
+        function startGame() {
+            getAudioContext();
+            gameRunning = true;
+            score = 0;
+            items = [];
+            player.x = (gameCanvas.width / 2) - (player.w / 2);
+            
+            document.getElementById('gameContainer').classList.remove('hidden');
+            document.getElementById('defaultLoader').classList.add('hidden');
+            document.getElementById('gameScore').innerText = '0';
+            
+            // Hide specific game instructions
+            const instructions = document.querySelector('#gameContainer .animate-pulse');
+            if(instructions) instructions.innerText = "حركي السلة لالتقاط القلوب! 🧺";
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function stopGame() {
+            gameRunning = false;
+            document.getElementById('gameContainer').classList.add('hidden');
+            document.getElementById('defaultLoader').classList.remove('hidden');
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+            requestAnimationFrame(gameLoop);
+
+            gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+            // 1. Spawn Items
+            if (Math.random() < 0.03) { // 3% chance per frame
+                items.push({
+                    x: Math.random() * (gameCanvas.width - 20),
+                    y: -20,
+                    speed: 1.5 + Math.random() * 2,
+                    emoji: Math.random() > 0.8 ? '⭐' : '💖'
+                });
+            }
+
+            // 2. Draw Player (Basket)
+            gCtx.font = "30px serif";
+            gCtx.fillText("🧺", player.x, player.y + 25);
+
+            // 3. Update & Draw Items
+            for (let i = items.length - 1; i >= 0; i--) {
+                let item = items[i];
+                item.y += item.speed;
+                
+                gCtx.font = "24px serif";
+                gCtx.fillText(item.emoji, item.x, item.y);
+
+                // Collision
+                // Simple box collision
+                if (
+                    item.y > player.y && 
+                    item.y < player.y + player.h &&
+                    item.x > player.x - 10 && 
+                    item.x < player.x + player.w
+                ) {
+                    // Catch!
+                    score++;
+                    playSound('score');
+                    document.getElementById('gameScore').innerText = score;
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                // Missed (Fell off screen)
+                if (item.y > gameCanvas.height) {
+                    items.splice(i, 1);
+                    // Optional: playSound('miss');
+                }
+            }
+        }
+        // --- END MINI GAME ---
+
+        // Init
         function init() {
-            loadHistory();
-            setupEventListeners();
-            updateUI();
+            setupEvents();
+            checkTheme();
+            setupGame();
         }
 
-        function updateUI() {
-            updateLanguage();
+        function checkTheme() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                // Optional: Auto dark mode
+            }
         }
 
-        function setupEventListeners() {
-            // File Upload
-            fileInput.addEventListener('change', handleFileSelect);
+        function toggleTheme() {
+            state.isDark = !state.isDark;
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
             
-            // Drag & Drop
-            dropZone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                dropZone.classList.add('bg-white/10');
-            });
-            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-white/10'));
-            dropZone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropZone.classList.remove('bg-white/10');
-                if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-            });
+            if (state.isDark) {
+                html.classList.add('dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                html.classList.remove('dark');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
 
-            // Canvas Interaction (Brush)
-            canvas.addEventListener('mousedown', startDraw);
-            canvas.addEventListener('mousemove', draw);
-            canvas.addEventListener('mouseup', endDraw);
-            canvas.addEventListener('mouseout', endDraw);
-
-            // Touch support
-            canvas.addEventListener('touchstart', (e) => {
-                // Prevent scrolling while drawing on canvas
-                if(e.target === canvas) e.preventDefault();
-                startDraw(e.touches[0]);
-            }, {passive: false});
+        function setupEvents() {
+            document.getElementById('fileInput').addEventListener('change', handleFile);
             
-            canvas.addEventListener('touchmove', (e) => { 
-                if(e.target === canvas) e.preventDefault();
-                draw(e.touches[0]); 
-            }, {passive: false});
+            // Canvas Interactions
+            ['mousedown', 'touchstart'].forEach(evt => canvas.addEventListener(evt, startDraw, {passive: false}));
+            ['mousemove', 'touchmove'].forEach(evt => canvas.addEventListener(evt, draw, {passive: false}));
+            ['mouseup', 'touchend', 'mouseout'].forEach(evt => canvas.addEventListener(evt, endDraw));
+
+            // Controls
+            document.getElementById('brushSize').addEventListener('input', (e) => state.brushSize = parseInt(e.target.value));
             
-            canvas.addEventListener('touchend', endDraw);
-
-            // UI Controls
-            document.getElementById('brushSize').addEventListener('input', (e) => {
-                state.brushSize = parseInt(e.target.value);
-                document.getElementById('brushSizeVal').textContent = state.brushSize;
-            });
-
-            document.getElementById('tolerance').addEventListener('input', (e) => {
-                state.tolerance = parseInt(e.target.value);
-                document.getElementById('toleranceVal').textContent = state.tolerance;
-            });
-
             document.getElementById('outlineWidth').addEventListener('input', (e) => {
                 state.outlineWidth = parseInt(e.target.value);
-                document.getElementById('outlineWidthVal').textContent = state.outlineWidth;
-                renderStickerPreview();
+                document.getElementById('outlineVal').textContent = state.outlineWidth;
+                render();
             });
-
+            
             document.getElementById('outlineColor').addEventListener('input', (e) => {
                 state.outlineColor = e.target.value;
-                renderStickerPreview();
-            });
-
-            document.getElementById('shadowAmount').addEventListener('input', (e) => {
-                state.shadowBlur = parseInt(e.target.value);
-                renderStickerPreview();
-            });
-            
-            document.getElementById('glowAmount').addEventListener('input', (e) => {
-                state.glowBlur = parseInt(e.target.value);
-                renderStickerPreview();
-            });
-
-            // Language Toggle
-            document.getElementById('langToggle').addEventListener('click', () => {
-                currentLang = currentLang === 'ar' ? 'en' : 'ar';
-                document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-                document.getElementById('langToggle').textContent = currentLang === 'ar' ? 'English' : 'عربي';
-                updateLanguage();
-            });
-
-            // Theme Toggle
-            document.getElementById('themeToggle').addEventListener('click', () => {
-                isDarkMode = !isDarkMode;
-                const icon = document.querySelector('#themeToggle i');
-                if (isDarkMode) {
-                    document.body.classList.remove('light-mode');
-                    icon.className = 'fas fa-sun';
-                } else {
-                    document.body.classList.add('light-mode');
-                    icon.className = 'fas fa-moon';
-                }
+                render();
             });
         }
 
-        function updateLanguage() {
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (translations[currentLang][key]) {
-                    el.textContent = translations[currentLang][key];
-                }
-            });
-        }
+        // File Handling
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if(!file) return;
 
-        // --- File Handling ---
-        function handleFileSelect(e) {
-            if (e.target.files.length) handleFile(e.target.files[0]);
-        }
-
-        function handleFile(file) {
-            if (!file.type.match('image.*')) return showToast('Please select an image', 'error');
-            
-            showLoading(true);
+            showLoading(true, "جاري تحميل الصورة...");
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = (event) => {
                 const img = new Image();
                 img.onload = () => {
                     loadToCanvas(img);
-                    showLoading(false);
                 };
-                img.src = e.target.result;
+                img.onerror = () => {
+                    showLoading(false);
+                    showToast("فشل تحميل الصورة ❌");
+                }
+                img.src = event.target.result;
             };
             reader.readAsDataURL(file);
+            
+            // Important: Reset input value so same file can be selected again
+            e.target.value = '';
         }
 
         function loadToCanvas(img) {
             state.originalImage = img;
             
-            // Resize if too huge to prevent lag (max 1024px)
+            // Fit canvas to screen but maintain aspect ratio
+            const maxW = 1024;
+            const maxH = 1024;
             let w = img.width;
             let h = img.height;
-            const maxDim = 1024;
-            if (w > maxDim || h > maxDim) {
-                if (w > h) { h *= maxDim/w; w = maxDim; }
-                else { w *= maxDim/h; h = maxDim; }
+
+            if(w > maxW || h > maxH) {
+                const ratio = Math.min(maxW/w, maxH/h);
+                w *= ratio;
+                h *= ratio;
             }
 
             canvas.width = w;
@@ -610,552 +719,466 @@
             processCanvas.width = w;
             processCanvas.height = h;
 
-            // Draw initial image to Process Canvas (Data Layer)
+            // Reset Process Canvas
             pCtx.clearRect(0,0,w,h);
             pCtx.drawImage(img, 0, 0, w, h);
-            
-            // Draw to Display Canvas
-            ctx.clearRect(0,0,w,h);
-            ctx.drawImage(processCanvas, 0, 0);
 
+            // Reset Text
+            state.textObjects = [];
+            state.selectedTextIndex = null;
+
+            // UI Updates
             document.getElementById('emptyState').classList.add('hidden');
-            document.getElementById('canvasWrapper').classList.remove('hidden');
+            document.getElementById('canvasContainer').classList.remove('hidden');
+            document.getElementById('toolsPanel').classList.remove('hidden', 'translate-y-full');
+            document.getElementById('toolsPanel').classList.add('flex');
             
-            // Reset State for new images (but kept logic minimal if reloading)
-            // state.textObjects = []; 
-            // state.outlineWidth = 0;
-            // state.shadowBlur = 0;
-            // resetControls();
+            render();
+            showLoading(false);
+            toggleTool('eraser'); 
         }
 
-        // --- AI Background Removal ---
+        // AI Background Removal - Optimized with Progress Bar & Game
         async function removeBackgroundAI() {
-            if (!state.originalImage) {
-                return showToast(currentLang === 'ar' ? 'الرجاء رفع صورة أولاً' : 'Please upload an image first');
-            }
+            if (!state.originalImage) return;
 
-            showLoading(true);
-            const loadingText = document.getElementById('loadingText');
-            const loadingSub = document.getElementById('loadingSubtext');
-            const originalText = loadingText.textContent;
+            // Setup loading UI & Game
+            showLoading(true, "جاري تجهيز الذكاء الاصطناعي... 🤖");
             
-            loadingText.textContent = currentLang === 'ar' ? 'جاري تهيئة الذكاء الاصطناعي...' : 'Initializing AI...';
-            loadingSub.textContent = currentLang === 'ar' ? 'قد يستغرق التحميل الأول وقتاً قليلاً' : 'First load might take a moment';
+            // Start Game
+            startGame(); // Changed from startDinoGame
 
+            const progressBar = document.getElementById('progressBar');
+            const progressWrapper = document.getElementById('progressWrapper');
+            const progressPercent = document.getElementById('progressPercent');
+            const loadingText = document.getElementById('loadingText');
+            
+            progressWrapper.classList.remove('hidden');
+            progressWrapper.classList.add('flex');
+            progressBar.style.width = '0%';
+            progressPercent.innerText = '0%';
+            
             try {
-                // Dynamically import the library to save bandwidth on initial load
-                // Using +esm version for direct browser compatibility
+                // Optimization: Resize image specifically for AI processing
+                const aiCanvas = document.createElement('canvas');
+                const aiCtx = aiCanvas.getContext('2d');
+                const maxAISize = 512; // Smaller size for faster processing
+                let aiW = canvas.width;
+                let aiH = canvas.height;
+                const ratio = Math.min(maxAISize/aiW, maxAISize/aiH);
+                if (ratio < 1) {
+                    aiW *= ratio;
+                    aiH *= ratio;
+                }
+                aiCanvas.width = aiW;
+                aiCanvas.height = aiH;
+                aiCtx.drawImage(canvas, 0, 0, aiW, aiH);
+
+                const imageUrl = aiCanvas.toDataURL('image/jpeg', 0.8);
+
                 const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-
-                // Perform background removal
-                // Note: We use the *current* state of the process canvas if possible, or original image
-                // Using originalImage guarantees best quality but loses manual edits done before
-                // Using canvas.toDataURL might lose quality. Let's use originalImage for best AI results.
-                const imageSrc = state.originalImage.src;
-
-                const blob = await removeBackground(imageSrc, {
+                
+                const blob = await removeBackground(imageUrl, {
                     progress: (key, current, total) => {
                         const percent = Math.round((current / total) * 100);
-                        // Only show progress for fetching model files
+                        progressBar.style.width = `${percent}%`;
+                        progressPercent.innerText = `${percent}%`;
+                        
                         if(key.includes('fetch')) {
-                             loadingText.textContent = currentLang === 'ar' ? `جاري تحميل النموذج: ${percent}%` : `Downloading Model: ${percent}%`;
+                             loadingText.innerText = "جاري تحميل النموذج... العبي شوي! 🎮";
                         } else if(key.includes('compute')) {
-                             loadingText.textContent = currentLang === 'ar' ? `جاري المعالجة: ${percent}%` : `Processing: ${percent}%`;
+                             loadingText.innerText = "جاري المعالجة... ✂️";
                         }
                     }
                 });
 
-                // Create image from blob
                 const url = URL.createObjectURL(blob);
                 const img = new Image();
                 img.onload = () => {
-                    // Update canvas with cut-out image
-                    // We treat this as the new "base"
-                    loadToCanvas(img);
+                    pCtx.clearRect(0, 0, processCanvas.width, processCanvas.height);
+                    pCtx.drawImage(img, 0, 0, processCanvas.width, processCanvas.height);
+                    render();
                     
-                    // We don't overwrite state.originalImage with the cutout so 'Restore' brush 
-                    // can still bring back parts of the REAL original if needed? 
-                    // Actually, if we overwrite canvas, 'Restore' logic in draw() uses state.originalImage.
-                    // So we should probably keep state.originalImage as the FULL image,
-                    // but update processCanvas to be transparent.
-                    
-                    // However, loadToCanvas overwrites processCanvas with the img passed.
-                    // So 'Restore' will only restore from the cutout unless we preserve original.
-                    // Let's keep it simple: AI result becomes the new base for editing.
-                    
-                    URL.revokeObjectURL(url);
+                    stopGame(); // Changed from stopDinoGame
                     showLoading(false);
-                    loadingText.textContent = originalText;
-                    loadingSub.textContent = '';
-                    showToast(currentLang === 'ar' ? 'تم حذف الخلفية!' : 'Background Removed!');
+                    showToast("تم قص الخلفية بسرعة! 🚀");
+                    URL.revokeObjectURL(url);
                 };
                 img.src = url;
-
-            } catch (error) {
-                console.error("AI Removal Error:", error);
+            } catch (err) {
+                console.error(err);
+                stopGame(); // Changed from stopDinoGame
                 showLoading(false);
-                loadingText.textContent = originalText;
-                loadingSub.textContent = '';
-                showToast(currentLang === 'ar' ? 'فشلت العملية. تأكد من اتصالك بالإنترنت' : 'Process failed. Check internet connection.');
+                showToast("حدث خطأ، تأكدي من الإنترنت 🥺");
             }
         }
 
-        // --- Background Removal Tools ---
-        
+        // Tool Logic
         function setTool(tool) {
             state.currentTool = tool;
-            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-            if(tool === 'eraser') document.getElementById('btn-eraser').classList.add('active');
-            if(tool === 'restore') document.getElementById('btn-restore').classList.add('active');
-            if(tool === 'magic') document.getElementById('btn-magic').classList.add('active');
             
-            if (tool === 'magic') {
-                canvas.style.cursor = 'crosshair';
-            } else {
-                canvas.style.cursor = 'cell';
+            // Update UI buttons
+            const btns = ['btn-manual-eraser', 'btn-manual-restore'];
+            btns.forEach(id => {
+                 document.getElementById(id).classList.remove('bg-pink-100', 'text-pink-500', 'border-pink-300', 'dark:bg-indigo-900', 'dark:text-indigo-300');
+            });
+            
+            const activeClasses = ['bg-pink-100', 'text-pink-500', 'border-pink-300', 'dark:bg-indigo-900', 'dark:text-indigo-300'];
+            
+            if(tool === 'eraser') {
+                document.getElementById('btn-manual-eraser').classList.add(...activeClasses);
+            } else if(tool === 'restore') {
+                document.getElementById('btn-manual-restore').classList.add(...activeClasses);
             }
         }
 
-        function activateMagicWand() {
-            setTool('magic');
-            showToast(currentLang === 'ar' ? 'اضغط على لون لحذفه' : 'Click a color to remove');
-        }
-
-        // Drawing Logic (Eraser/Restore)
         function startDraw(e) {
-            if (!state.currentTool) return;
-            state.isDrawing = true;
-            
-            const pos = getMousePos(e);
-            
-            if (state.currentTool === 'magic') {
-                performMagicWand(pos.x, pos.y);
-                state.isDrawing = false; // Magic is one-click
-            } else {
+            e.preventDefault();
+            const pos = getPos(e);
+
+            // Text Interaction Logic
+            if (state.currentTool === 'text') {
+                // Check if clicking on existing text
+                // Iterate backwards to select top-most text
+                let clickedText = false;
+                for (let i = state.textObjects.length - 1; i >= 0; i--) {
+                    const t = state.textObjects[i];
+                    // Simple hit detection logic
+                    ctx.font = `bold ${t.size}px '${t.font}'`;
+                    const metrics = ctx.measureText(t.text);
+                    const textWidth = metrics.width;
+                    const textHeight = t.size; // Approx height
+                    
+                    // Bounding box check
+                    if (pos.x >= t.x - textWidth/2 - 10 && 
+                        pos.x <= t.x + textWidth/2 + 10 &&
+                        pos.y >= t.y - textHeight/2 - 10 &&
+                        pos.y <= t.y + textHeight/2 + 10) {
+                        
+                        state.selectedTextIndex = i;
+                        state.isDraggingText = true;
+                        state.dragStartX = pos.x;
+                        state.dragStartY = pos.y;
+                        clickedText = true;
+                        
+                        // Update UI controls to match selected text
+                        document.getElementById('textSize').value = t.size;
+                        document.getElementById('fontFamily').value = t.font;
+                        document.getElementById('textColor').value = t.color;
+                        
+                        render();
+                        break;
+                    }
+                }
+                
+                if (!clickedText) {
+                    state.selectedTextIndex = null;
+                    render();
+                }
+                return;
+            }
+
+            // Eraser/Restore Logic
+            if(state.currentTool === 'eraser' || state.currentTool === 'restore') {
+                state.isDrawing = true;
                 draw(e);
             }
         }
 
         function draw(e) {
-            if (!state.isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
             
-            // For touch events, e might be Touch object which doesn't have clientX directly in some contexts if not normalized
-            // But we pass e.touches[0] which has clientX
-            
-            const pos = getMousePos(e);
+            // Text Dragging
+            if (state.currentTool === 'text' && state.isDraggingText && state.selectedTextIndex !== null) {
+                const t = state.textObjects[state.selectedTextIndex];
+                t.x = pos.x;
+                t.y = pos.y;
+                render();
+                return;
+            }
+
+            // Drawing
+            if(!state.isDrawing) return;
             
             pCtx.save();
             pCtx.beginPath();
             pCtx.arc(pos.x, pos.y, state.brushSize, 0, Math.PI * 2);
             
-            if (state.currentTool === 'eraser') {
+            if(state.currentTool === 'eraser') {
                 pCtx.globalCompositeOperation = 'destination-out';
                 pCtx.fill();
-            } else if (state.currentTool === 'restore') {
+            } else if(state.currentTool === 'restore') {
                 pCtx.globalCompositeOperation = 'source-over';
-                // To restore, we clip the path and draw the original image back
                 pCtx.clip();
-                if(state.originalImage) {
-                    pCtx.drawImage(state.originalImage, 0, 0, processCanvas.width, processCanvas.height);
-                }
+                pCtx.drawImage(state.originalImage, 0, 0, processCanvas.width, processCanvas.height);
             }
             
             pCtx.restore();
-            
-            // Sync visible canvas
-            requestAnimationFrame(renderStickerPreview);
+            render();
         }
 
         function endDraw() {
             state.isDrawing = false;
+            state.isDraggingText = false;
         }
 
-        function getMousePos(evt) {
+        function getPos(e) {
             const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
             return {
-                x: (evt.clientX - rect.left) * scaleX,
-                y: (evt.clientY - rect.top) * scaleY
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
             };
         }
 
-        // --- Magic Wand Logic (Simple Color Range Removal) ---
-        function performMagicWand(x, y) {
-            showLoading(true);
-            
-            // Use setTimeout to allow UI to render loading state
-            setTimeout(() => {
-                const imgData = pCtx.getImageData(0, 0, processCanvas.width, processCanvas.height);
-                const data = imgData.data;
-                const targetIdx = (Math.floor(y) * processCanvas.width + Math.floor(x)) * 4;
-                const targetR = data[targetIdx];
-                const targetG = data[targetIdx + 1];
-                const targetB = data[targetIdx + 2];
-                // const targetA = data[targetIdx + 3];
-
-                const tol = state.tolerance;
-
-                for (let i = 0; i < data.length; i += 4) {
-                    const r = data[i];
-                    const g = data[i+1];
-                    const b = data[i+2];
-                    const a = data[i+3];
-
-                    if (a > 0) { // If visible
-                        if (
-                            Math.abs(r - targetR) <= tol &&
-                            Math.abs(g - targetG) <= tol &&
-                            Math.abs(b - targetB) <= tol
-                        ) {
-                            data[i+3] = 0; // Make transparent
-                        }
-                    }
-                }
-
-                pCtx.putImageData(imgData, 0, 0);
-                renderStickerPreview();
-                showLoading(false);
-                setTool(null); // Reset tool
-            }, 50);
+        // Style & Render
+        function applyOutlineStyle(color) {
+            state.outlineWidth = 10;
+            state.outlineColor = color === 'white' ? '#ffffff' : '#000000';
+            document.getElementById('outlineWidth').value = 10;
+            document.getElementById('outlineVal').textContent = 10;
+            render();
         }
 
-        function cropToContent() {
-            showLoading(true);
-            setTimeout(() => {
-                // Get bounds of non-transparent pixels
-                const w = processCanvas.width;
-                const h = processCanvas.height;
-                const imgData = pCtx.getImageData(0, 0, w, h);
-                const data = imgData.data;
-                
-                let minX = w, minY = h, maxX = 0, maxY = 0;
-                let found = false;
-
-                for (let y = 0; y < h; y++) {
-                    for (let x = 0; x < w; x++) {
-                        const alpha = data[(y * w + x) * 4 + 3];
-                        if (alpha > 0) {
-                            if (x < minX) minX = x;
-                            if (x > maxX) maxX = x;
-                            if (y < minY) minY = y;
-                            if (y > maxY) maxY = y;
-                            found = true;
-                        }
-                    }
-                }
-
-                if (found) {
-                    // Add padding
-                    const padding = 20;
-                    minX = Math.max(0, minX - padding);
-                    minY = Math.max(0, minY - padding);
-                    maxX = Math.min(w, maxX + padding);
-                    maxY = Math.min(h, maxY + padding);
-                    
-                    const cropW = maxX - minX;
-                    const cropH = maxY - minY;
-
-                    const cutImage = pCtx.getImageData(minX, minY, cropW, cropH);
-                    
-                    processCanvas.width = cropW;
-                    processCanvas.height = cropH;
-                    canvas.width = cropW;
-                    canvas.height = cropH;
-                    
-                    pCtx.putImageData(cutImage, 0, 0);
-                    renderStickerPreview();
-                }
-                showLoading(false);
-            }, 50);
-        }
-
-        // --- Rendering & Effects ---
-
-        function renderStickerPreview() {
-            // Clear Main Canvas
+        function render() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. Draw Effects (Shadow/Glow) behind everything
-            if (state.shadowBlur > 0 || state.glowBlur > 0 || state.outlineWidth > 0) {
+            // Draw Outline (Fake Stroke)
+            if (state.outlineWidth > 0) {
+                const iterations = state.outlineWidth;
+                const tempC = document.createElement('canvas');
+                tempC.width = canvas.width;
+                tempC.height = canvas.height;
+                const tCtx = tempC.getContext('2d');
+                tCtx.drawImage(processCanvas, 0, 0);
+                
+                tCtx.globalCompositeOperation = 'source-in';
+                tCtx.fillStyle = state.outlineColor;
+                tCtx.fillRect(0,0, canvas.width, canvas.height);
+                
                 ctx.save();
-                
-                // Outline Hack: Draw shadow multiple times to simulate stroke
-                // (True stroke is expensive in JS, this is efficient for preview)
-                if (state.outlineWidth > 0) {
-                     // Create a temp canvas for the silhouette
-                    const tempC = document.createElement('canvas');
-                    tempC.width = canvas.width;
-                    tempC.height = canvas.height;
-                    const tempCtx = tempC.getContext('2d');
-                    
-                    tempCtx.drawImage(processCanvas, 0, 0);
-                    tempCtx.globalCompositeOperation = 'source-in';
-                    tempCtx.fillStyle = state.outlineColor;
-                    tempCtx.fillRect(0,0, canvas.width, canvas.height);
-
-                    // Draw the silhouette in 8 directions to simulate thickness
-                    const step = 1; 
-                    const thickness = state.outlineWidth;
-                    
-                    // Optimization: Just use shadow for outline logic if possible, 
-                    // but for "Solid" outline, we need multiple draws
-                    ctx.shadowColor = state.outlineColor;
-                    ctx.shadowBlur = 2; // Hard edge
-                    
-                    // This is computationally heavy, limit for preview
-                    const iterations = Math.min(thickness, 10); 
-                    for(let i=0; i<iterations; i+=2) {
-                        ctx.drawImage(tempC, -i, 0);
-                        ctx.drawImage(tempC, i, 0);
-                        ctx.drawImage(tempC, 0, -i);
-                        ctx.drawImage(tempC, 0, i);
-                        // Diagonals
-                        ctx.drawImage(tempC, -i, -i);
-                        ctx.drawImage(tempC, i, i);
-                        ctx.drawImage(tempC, -i, i);
-                        ctx.drawImage(tempC, i, -i);
-                    }
-                    
-                    // Final solid fill behind
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.drawImage(tempC, 0, 0);
+                const dArr = [-1, -1, 0, -1, 1, -1, -1, 0, 1, 0, -1, 1, 0, 1, 1, 1];
+                for(let i=0; i<dArr.length; i+=2) {
+                     ctx.drawImage(tempC, dArr[i]*iterations, dArr[i+1]*iterations);
                 }
-
-                // Drop Shadow
-                if (state.shadowBlur > 0) {
-                    ctx.shadowColor = 'rgba(0,0,0,0.6)';
-                    ctx.shadowBlur = state.shadowBlur;
-                    ctx.shadowOffsetX = 10;
-                    ctx.shadowOffsetY = 10;
-                    ctx.drawImage(processCanvas, 0, 0);
-                }
-                
-                // Glow
-                if (state.glowBlur > 0) {
-                    ctx.shadowColor = 'rgba(255, 255, 0, 0.8)';
-                    ctx.shadowBlur = state.glowBlur;
-                    ctx.shadowOffsetX = 0;
-                    ctx.shadowOffsetY = 0;
-                    ctx.globalCompositeOperation = 'lighter'; // Additive blend for glow
-                    ctx.drawImage(processCanvas, 0, 0);
-                }
-
+                ctx.shadowColor = state.outlineColor;
+                ctx.shadowBlur = iterations;
+                ctx.drawImage(tempC, 0, 0);
                 ctx.restore();
             }
 
-            // 2. Draw Main Image
+            // Draw Processed Image
             ctx.drawImage(processCanvas, 0, 0);
 
-            // 3. Draw Text overlays
-            state.textObjects.forEach(txt => {
+            // Draw Text
+            state.textObjects.forEach((t, index) => {
                 ctx.save();
-                ctx.font = `bold ${txt.size}px ${txt.font}`;
-                ctx.fillStyle = txt.color;
-                ctx.strokeStyle = 'white';
-                ctx.lineWidth = txt.size / 10;
+                ctx.font = `bold ${t.size}px '${t.font}'`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 
-                // Text shadow/outline
-                ctx.strokeText(txt.text, txt.x, txt.y);
-                ctx.fillText(txt.text, txt.x, txt.y);
+                // Draw Selection Box if selected
+                if (index === state.selectedTextIndex && state.currentTool === 'text') {
+                    const metrics = ctx.measureText(t.text);
+                    const w = metrics.width;
+                    const h = t.size;
+                    
+                    ctx.save();
+                    ctx.strokeStyle = '#FF9EB5';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeRect(t.x - w/2 - 5, t.y - h/2 - 5, w + 10, h + 10);
+                    ctx.restore();
+                }
+
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = t.size / 8;
+                ctx.strokeText(t.text, t.x, t.y);
+                ctx.fillStyle = t.color;
+                ctx.fillText(t.text, t.x, t.y);
                 ctx.restore();
             });
         }
 
-        // --- Text Handling ---
-
+        // Text Functions
         function addTextToCanvas() {
-            const text = document.getElementById('stickerText').value;
-            if (!text) return;
-            
-            const color = document.getElementById('textColor').value;
-            const font = document.getElementById('fontFamily').value;
+            const txt = document.getElementById('stickerText').value;
+            if(!txt) return;
             
             state.textObjects.push({
-                text: text,
+                text: txt,
                 x: canvas.width / 2,
                 y: canvas.height / 2,
-                font: font,
-                color: color,
-                size: canvas.width / 8 // Auto size
+                size: 50,
+                font: 'Tajawal',
+                color: '#4A4A4A'
             });
             
+            // Select the new text automatically
+            state.selectedTextIndex = state.textObjects.length - 1;
+            
             document.getElementById('stickerText').value = '';
-            renderStickerPreview();
+            render();
         }
 
-        function addPresetText(text) {
-             state.textObjects.push({
-                text: text,
-                x: canvas.width / 2,
-                y: canvas.height - (canvas.height/4),
-                font: 'Cairo',
-                color: '#ffffff',
-                size: canvas.width / 6
-            });
-            renderStickerPreview();
-        }
-
-        // --- Style Helpers ---
-        function applyOutlineStyle(type) {
-            if (type === 'none') {
-                state.outlineWidth = 0;
-            } else if (type === 'white') {
-                state.outlineWidth = 10;
-                state.outlineColor = '#ffffff';
-            } else if (type === 'black') {
-                state.outlineWidth = 10;
-                state.outlineColor = '#000000';
+        function updateSelectedText() {
+            if (state.selectedTextIndex !== null) {
+                const t = state.textObjects[state.selectedTextIndex];
+                t.size = parseInt(document.getElementById('textSize').value);
+                t.font = document.getElementById('fontFamily').value;
+                t.color = document.getElementById('textColor').value;
+                render();
             }
-            document.getElementById('outlineWidth').value = state.outlineWidth;
-            document.getElementById('outlineWidthVal').innerText = state.outlineWidth;
-            renderStickerPreview();
         }
 
-        function applyFilter(type) {
-             const imgData = pCtx.getImageData(0, 0, processCanvas.width, processCanvas.height);
-             const data = imgData.data;
-
-             for (let i = 0; i < data.length; i += 4) {
-                 const r = data[i];
-                 const g = data[i+1];
-                 const b = data[i+2];
-
-                 if (type === 'grayscale') {
-                     const v = 0.3 * r + 0.59 * g + 0.11 * b;
-                     data[i] = data[i+1] = data[i+2] = v;
-                 } else if (type === 'popart') {
-                     // Simple thresholding for pop art effect
-                     data[i] = r > 128 ? 255 : 0;
-                     data[i+1] = g > 128 ? 255 : 0;
-                     data[i+2] = b > 128 ? 255 : 0;
-                 }
-             }
-             pCtx.putImageData(imgData, 0, 0);
-             renderStickerPreview();
+        function deleteSelectedText() {
+            if (state.selectedTextIndex !== null) {
+                state.textObjects.splice(state.selectedTextIndex, 1);
+                state.selectedTextIndex = null;
+                render();
+                showToast("تم حذف النص المحدد");
+            } else {
+                deleteLastText(); // Fallback
+            }
         }
 
-        // --- Export & History ---
+        function deleteLastText() {
+            if (state.textObjects.length > 0) {
+                state.textObjects.pop();
+                render();
+                showToast("تم حذف النص");
+            }
+        }
 
+        function addPresetText(txt) {
+             state.textObjects.push({
+                text: txt,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                size: 60,
+                font: 'Baloo Bhaijaan 2',
+                color: '#4A4A4A'
+            });
+            state.selectedTextIndex = state.textObjects.length - 1;
+            render();
+        }
+
+        // Export
         function downloadSticker() {
-            canvas.toBlob((blob) => {
-                saveAs(blob, `sticker_pro_${Date.now()}.png`);
-                addToHistory(canvas.toDataURL());
-                showToast(currentLang === 'ar' ? 'تم التحميل!' : 'Downloaded!');
+            // Unselect text before saving
+            const prevSelection = state.selectedTextIndex;
+            state.selectedTextIndex = null;
+            render();
+
+            canvas.toBlob(blob => {
+                saveAs(blob, `shahoodati_${Date.now()}.png`);
+                showToast("تم الحفظ في جهازك 💖");
+                
+                // Restore selection
+                state.selectedTextIndex = prevSelection;
+                render();
             });
         }
         
         function setWhatsAppMode() {
-            // WA prefers 512x512
+            // Unselect text before saving
+            const prevSelection = state.selectedTextIndex;
+            state.selectedTextIndex = null;
+            render();
+            
             const tempC = document.createElement('canvas');
             tempC.width = 512;
             tempC.height = 512;
             const tCtx = tempC.getContext('2d');
             
-            // Scale to fit
             const scale = Math.min(512/canvas.width, 512/canvas.height);
             const x = (512 - canvas.width * scale) / 2;
             const y = (512 - canvas.height * scale) / 2;
             
             tCtx.drawImage(canvas, x, y, canvas.width * scale, canvas.height * scale);
-            
-            tempC.toBlob((blob) => {
-                saveAs(blob, `wa_sticker_${Date.now()}.png`);
-                showToast('WhatsApp Sticker (512px) Saved');
+            tempC.toBlob(blob => {
+                saveAs(blob, `wa_sticker.png`);
+                showToast("جاهز للواتساب ✅");
+                
+                state.selectedTextIndex = prevSelection;
+                render();
             });
         }
 
         async function createStickerPack() {
-            showLoading(true);
+            const prevSelection = state.selectedTextIndex;
+            state.selectedTextIndex = null;
+            render();
+
+            showLoading(true, "جاري ضغط الملفات...");
             const zip = new JSZip();
-            const folder = zip.folder("StickerPro_Pack");
-            
-            // Just saving the current one + last 3 from history as a demo
-            // In a real app, user would select multiple.
-            const currentData = canvas.toDataURL().split(',')[1];
-            folder.file("sticker_1.png", currentData, {base64: true});
-
-            // Try to get from localStorage history
-            const hist = JSON.parse(localStorage.getItem('stickerHistory') || '[]');
-            hist.slice(0, 4).forEach((dataUrl, idx) => {
-                folder.file(`sticker_${idx+2}.png`, dataUrl.split(',')[1], {base64: true});
-            });
-
+            const data = canvas.toDataURL().split(',')[1];
+            zip.file("sticker_1.png", data, {base64: true});
             const content = await zip.generateAsync({type:"blob"});
-            saveAs(content, "sticker_pack.zip");
+            saveAs(content, "shahoodati_pack.zip");
             showLoading(false);
-            showToast('ZIP Pack Created');
-        }
-
-        function addToHistory(dataUrl) {
-            let hist = JSON.parse(localStorage.getItem('stickerHistory') || '[]');
-            hist.unshift(dataUrl);
-            if(hist.length > 10) hist.pop(); // Max 10
-            localStorage.setItem('stickerHistory', JSON.stringify(hist));
-            loadHistory();
-        }
-
-        function loadHistory() {
-            const container = document.getElementById('historyContainer');
-            container.innerHTML = '';
-            const hist = JSON.parse(localStorage.getItem('stickerHistory') || '[]');
             
-            hist.forEach(url => {
-                const div = document.createElement('div');
-                div.className = 'history-item w-16 h-16 rounded-lg bg-white/5 border border-white/10 overflow-hidden cursor-pointer flex-shrink-0';
-                div.innerHTML = `<img src="${url}" class="w-full h-full object-contain">`;
-                div.onclick = () => {
-                     // Load back (as a flattened image)
-                     const img = new Image();
-                     img.onload = () => loadToCanvas(img);
-                     img.src = url;
-                };
-                container.appendChild(div);
-            });
+            state.selectedTextIndex = prevSelection;
+            render();
         }
 
-        // --- UI Utils ---
-
-        function switchTab(tabId) {
-            ['edit', 'style', 'text'].forEach(t => {
-                document.getElementById(`panel-${t}`).classList.add('hidden');
-                document.getElementById(`tab-${t}`).classList.remove('active-tab', 'text-pink-500');
-                document.getElementById(`tab-${t}`).classList.add('text-theme-muted');
+        // UI Utils
+        function toggleTool(toolName) {
+            // Hide all sub-tools first
+            ['eraser', 'style', 'text', 'export'].forEach(t => {
+                document.getElementById(`tool-${t}-options`).classList.add('hidden');
+                document.getElementById(`tool-${t}-options`).classList.remove('flex');
+                document.getElementById(`nav-${t}`).classList.remove('tool-active');
             });
-            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
-            document.getElementById(`tab-${tabId}`).classList.add('active-tab', 'text-pink-500');
-            document.getElementById(`tab-${tabId}`).classList.remove('text-theme-muted');
+
+            // Show selected
+            document.getElementById(`tool-${toolName}-options`).classList.remove('hidden');
+            document.getElementById(`tool-${toolName}-options`).classList.add('flex');
+            document.getElementById(`nav-${toolName}`).classList.add('tool-active');
+            
+            // Set tool state
+            if (toolName === 'eraser') {
+                setTool('eraser');
+                canvas.style.cursor = 'crosshair';
+            } else if (toolName === 'text') {
+                setTool('text');
+                canvas.style.cursor = 'move';
+            } else {
+                setTool(null);
+                canvas.style.cursor = 'default';
+            }
         }
 
-        function showLoading(show) {
+        function showLoading(show, text) {
             const el = document.getElementById('loading');
-            if(show) el.classList.remove('hidden');
-            else el.classList.add('hidden');
+            const progressWrapper = document.getElementById('progressWrapper');
+            
+            if(show) {
+                document.getElementById('loadingText').innerText = text || "لحظة...";
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+                // Reset progress bar on hide
+                if(progressWrapper) {
+                   progressWrapper.classList.add('hidden');
+                   progressWrapper.classList.remove('flex');
+                }
+            }
         }
 
         function showToast(msg) {
             const el = document.getElementById('toast');
             document.getElementById('toastMsg').innerText = msg;
-            el.classList.remove('translate-y-20', 'opacity-0');
+            el.classList.remove('-translate-y-40');
             setTimeout(() => {
-                el.classList.add('translate-y-20', 'opacity-0');
+                el.classList.add('-translate-y-40');
             }, 3000);
         }
 
-        function resetControls() {
-            document.getElementById('brushSize').value = 20;
-            document.getElementById('tolerance').value = 30;
-            document.getElementById('outlineWidth').value = 0;
-            document.getElementById('shadowAmount').value = 0;
-            document.getElementById('glowAmount').value = 0;
-            switchTab('edit');
-        }
-
-        // Run
         init();
-
     </script>
 </body>
 </html>
